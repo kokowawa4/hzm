@@ -1,0 +1,218 @@
+/* ── MPE design tokens ──────────────────────────────────────────────────────
+   Palette, type scale and structural rhythm. Colour and spacing only —
+   motion values live in lib/motion/tokens.ts.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: dark;
+
+  /* Ground */
+  --ink: #04060a;
+  --ink-2: #070b12;
+  --navy: #0c1522;
+  --navy-2: #122033;
+
+  /* Champagne gold */
+  --gold: #c9a96a;
+  --gold-hi: #efdcb4;
+  --gold-dim: #8c7645;
+
+  /* Light */
+  --paper: #f3f0ea;
+  --paper-dim: rgba(243, 240, 234, 0.58);
+  --paper-faint: rgba(243, 240, 234, 0.34);
+
+  --hairline: rgba(201, 169, 106, 0.18);
+  --hairline-cool: rgba(243, 240, 234, 0.08);
+
+  /* Structure */
+  --nav-h: 88px;
+  --nav-h-compact: 62px;
+  --gutter: clamp(20px, 5vw, 88px);
+
+  /* Ambient stage light — tweened per process stage and per service. */
+  --stage-x: 68%;
+  --stage-y: 46%;
+  --stage-tint: 201 169 106;
+  --stage-strength: 0.16;
+
+  --radius: 2px;
+  --z-nav: 60;
+  --z-cursor: 90;
+  --z-intro: 100;
+}
+
+/* ── reset ─────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 300;
+  font-size: clamp(15px, 1.02vw, 17px);
+  line-height: 1.62;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+/* ── typography ────────────────────────────────────────────────────────── */
+
+.display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 300;
+  line-height: 0.94;
+  letter-spacing: -0.028em;
+}
+
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+}
+
+.eyebrow {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* The native pointer is hidden only where the custom cursor actually mounts:
+   fine pointer, desktop width, full motion. Everywhere else it stays. */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+
+/* ── focus ─────────────────────────────────────────────────────────────── */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: var(--radius);
+}
+
+.skipLink {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 12px 20px;
+  background: var(--ink-2);
+  border: 1px solid var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  transform: translateY(-200%);
+  transition: transform 0.24s ease;
+}
+
+.skipLink:focus-visible {
+  transform: translateY(0);
+}
+
+/* ── shared ambient light ──────────────────────────────────────────────── */
+
+/* One radial wash whose position and tint are animated per section. Cheaper
+   than per-section gradients, and it lets stages cross-fade their lighting. */
+.stageLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    62% 58% at var(--stage-x) var(--stage-y),
+    rgb(var(--stage-tint) / var(--stage-strength)) 0%,
+    rgb(var(--stage-tint) / 0.05) 38%,
+    transparent 72%
+  );
+}
+
+/* Film grain. Fixed, so it never travels with the parallax — grain that moves
+   with the image reads as texture on the object rather than on the lens. */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ── reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sticky stages become ordinary stacked sections and the tall scroll
+     containers collapse to their content. The page still reads as designed —
+     it simply does not move. */
+  [data-stage] {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    clip-path: none !important;
+  }
+
+  [data-act] {
+    height: auto !important;
+    margin-top: 0 !important;
+  }
+
+  .grain {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

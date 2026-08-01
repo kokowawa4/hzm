@@ -1,0 +1,384 @@
+/*
+ * The section carries a negative top margin so it overlaps the last viewport
+ * of the hero. Combined with the sticky stage, the panel literally rises out
+ * from under the pinned hero as you scroll — no transform, no clip animation,
+ * so the seam is perfectly smooth because the browser is only scrolling.
+ */
+.act {
+  position: relative;
+  z-index: 2;
+  margin-top: -100vh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+  contain: layout paint;
+}
+
+/* The lit edge that arrives with the panel. */
+.edge {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  z-index: 6;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+}
+
+.backdrop {
+  position: absolute;
+  inset: -6%;
+  opacity: 0.28;
+  will-change: transform;
+}
+
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* One light per stage, cross-faded. Tweening a colour token would mean
+   interpolating a string; four cheap opacity tweens are exact and free. */
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.inner {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--nav-h) + 4vh) var(--gutter) 6vh;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.headRule {
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* ── process line ──────────────────────────────────────────────────────── */
+
+.track {
+  position: relative;
+  margin: auto 0;
+  padding: clamp(24px, 5vh, 60px) 0;
+}
+
+/* Below 900px the SVG track would scale its 10px labels down to noise, so the
+   compact layout gets a real rail built from boxes instead. */
+@media (max-width: 899px) {
+  .track {
+    display: none;
+  }
+}
+
+.rail {
+  display: none;
+  margin: auto 0;
+  padding: 4vh 0 5vh;
+}
+
+@media (max-width: 899px) {
+  .rail {
+    display: block;
+  }
+}
+
+.railTrack {
+  position: relative;
+  height: 1px;
+  background: var(--hairline-cool);
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.railNodes {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -4px;
+}
+
+.railNode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.railNode:first-child {
+  align-items: flex-start;
+}
+
+.railNode:last-child {
+  align-items: flex-end;
+}
+
+.railDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--ink);
+}
+
+.railLabel {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+.trackSvg {
+  width: 100%;
+  height: 132px;
+  overflow: visible;
+  color: var(--gold);
+}
+
+.trackBase {
+  stroke: var(--hairline-cool);
+  stroke-width: 1;
+  fill: none;
+}
+
+.trackDraw {
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.node {
+  fill: var(--ink);
+  stroke: var(--gold);
+  stroke-width: 1.25;
+}
+
+.nodeRing {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nodeLabel {
+  font-family: var(--font-body), sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  fill: var(--paper-faint);
+}
+
+.nodeLabelActive {
+  fill: var(--gold);
+}
+
+/* ── stage panels ──────────────────────────────────────────────────────── */
+
+.panels {
+  position: relative;
+  min-height: clamp(220px, 34vh, 340px);
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: clamp(16px, 3vw, 56px);
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+/* Only the first stage is on screen before the sequence starts. */
+.panel + .panel {
+  opacity: 0;
+}
+
+@media (min-width: 900px) {
+  .panel {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+
+.panelIndex {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--gold-dim);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.panelTitleMask {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.panelTitle {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 300;
+  font-size: clamp(38px, 5.6vw, 86px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+
+.panelCaption {
+  max-width: 40ch;
+  color: var(--paper-dim);
+  font-size: clamp(14px, 1vw, 16px);
+  clip-path: inset(0 100% 0 0);
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 20px;
+}
+
+.keyword {
+  overflow: hidden;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--hairline);
+  padding: 7px 12px;
+  border-radius: var(--radius);
+}
+
+.schematic {
+  width: clamp(150px, 17vw, 230px);
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+@media (max-width: 899px) {
+  .schematic {
+    display: none;
+  }
+}
+
+/* ── closing ───────────────────────────────────────────────────────────── */
+
+.closing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+}
+
+.closingLead {
+  font-size: 11px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  overflow: hidden;
+}
+
+.closingEmphasis {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 2vw, 26px);
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(64px, 15vw, 208px);
+  line-height: 1;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+.closingChar {
+  display: block;
+}
+
+.closingTo {
+  font-size: 0.24em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  font-family: var(--font-body), sans-serif;
+}
+
+.closingTrail {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  overflow: hidden;
+}
+
+/* ── reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .panels {
+    min-height: 0;
+  }
+
+  .panel {
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    margin-bottom: 6vh;
+  }
+
+  .panelCaption {
+    clip-path: none !important;
+  }
+
+  .closing {
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    margin-top: 8vh;
+  }
+
+  .headRule {
+    transform: scaleX(1);
+  }
+
+  .inner {
+    padding-block: 14vh;
+  }
+
+  .track,
+  .rail {
+    display: none;
+  }
+}

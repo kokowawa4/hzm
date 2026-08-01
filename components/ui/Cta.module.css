@@ -1,0 +1,93 @@
+.cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 26px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+  will-change: transform;
+}
+
+/* Gold fill that wipes in from the bottom edge rather than fading — the wipe
+   is what keeps the hover feeling built rather than styled. */
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gold);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta:hover .fill,
+.cta:focus-visible .fill {
+  transform: scaleY(1);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.primary {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.primary .fill {
+  transform: scaleY(1);
+  background: var(--gold);
+}
+
+.primary:hover .fill,
+.primary:focus-visible .fill {
+  background: var(--gold-hi);
+}
+
+.ghost {
+  border-color: var(--hairline-cool);
+  color: var(--paper-dim);
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.icon {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}
+
+/* Line-drawing arrow: the shaft grows, the head follows. */
+.iconShaft {
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+  transform: scaleX(0.7);
+}
+
+.iconHead {
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta:hover .iconShaft,
+.cta:focus-visible .iconShaft {
+  transform: scaleX(1);
+}
+
+.cta:hover .iconHead,
+.cta:focus-visible .iconHead {
+  transform: translateX(3px);
+}

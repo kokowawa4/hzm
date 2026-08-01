@@ -1,0 +1,265 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-nav);
+  height: var(--nav-h);
+  pointer-events: none;
+}
+
+/*
+ * The compact state is done entirely with transforms: the backdrop scales down
+ * from its top edge and the row lifts. Animating the header's real height would
+ * put a layout pass inside a scrubbed timeline, which is the one thing that
+ * reliably breaks 60fps on a pinned section.
+ */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  background: rgba(4, 6, 10, 0.72);
+  border-bottom: 1px solid var(--hairline);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/*
+ * The blur is attached only once the bar is actually compact. `opacity: 0` does
+ * not stop a browser evaluating `backdrop-filter` — it keeps sampling and
+ * blurring the region behind an invisible element, which over the whole first
+ * viewport is paid for continuously and seen never.
+ */
+:global(html.nav-compact) .backdrop {
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+  height: 100%;
+  padding: 0 var(--gutter);
+  pointer-events: auto;
+  transform-origin: left center;
+}
+
+/* ── logo ──────────────────────────────────────────────────────────────── */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  transform-origin: left center;
+}
+
+.mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.word {
+  font-family: var(--font-display), sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.sub {
+  font-size: 7px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ── links ─────────────────────────────────────────────────────────────── */
+
+.links {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 38px);
+  margin-left: auto;
+}
+
+@media (min-width: 1024px) {
+  .links {
+    display: flex;
+  }
+}
+
+.link {
+  position: relative;
+  padding: 8px 2px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--paper-dim);
+  transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link:hover,
+.link[data-active='true'] {
+  color: var(--paper);
+}
+
+/* A single hairline that travels between items rather than one underline per
+   link fading in and out — the movement is what makes it feel considered. */
+.indicator {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  height: 1px;
+  width: 1px;
+  background: var(--gold);
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ── burger ────────────────────────────────────────────────────────────── */
+
+.burger {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  cursor: pointer;
+  align-items: flex-end;
+}
+
+@media (min-width: 1024px) {
+  .burger {
+    display: none;
+  }
+}
+
+.burgerBar {
+  display: block;
+  height: 1px;
+  background: var(--paper);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.burgerBar:nth-child(1) {
+  width: 26px;
+}
+
+.burgerBar:nth-child(2) {
+  width: 18px;
+}
+
+.burger[aria-expanded='true'] .burgerBar:nth-child(1) {
+  width: 26px;
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.burger[aria-expanded='true'] .burgerBar:nth-child(2) {
+  width: 26px;
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+/* ── mobile menu ───────────────────────────────────────────────────────── */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) - 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--nav-h) var(--gutter) 8vh;
+  background: var(--ink);
+  pointer-events: auto;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+}
+
+.menuLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 50% at 80% 20%, rgba(201, 169, 106, 0.14), transparent 70%);
+}
+
+.menuList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.4vh, 12px);
+}
+
+.menuItem {
+  overflow: hidden;
+}
+
+.menuLink {
+  display: block;
+  padding: 4px 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(34px, 11vw, 62px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--paper);
+}
+
+.menuLink[data-active='true'] {
+  color: var(--gold);
+}
+
+.menuMeta {
+  position: relative;
+  margin-top: auto;
+  padding-top: 6vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.menuMeta a:hover {
+  color: var(--gold);
+}
+
+/* ── pre-intro state ───────────────────────────────────────────────────── */
+
+/*
+ * The lockup and links are hidden only while the intro is going to run — the
+ * travelling logo stands in for the real one until it lands. Without this the
+ * two are on screen together for the second the veil is down.
+ */
+:global(html.intro-pending) .logo,
+:global(html.intro-pending) .links > a {
+  opacity: 0;
+}
+
+/* ── reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  /* No scroll timeline runs, so the backdrop never gets tweened in. Without it
+     the fixed bar is transparent and content scrolls through the links. */
+  /* Opaque rather than translucent: without the scroll timeline there is no
+     blur behind the bar, and 72% alone leaves content legible through it. */
+  .backdrop {
+    opacity: 1;
+    transform: scaleY(1);
+    background: var(--ink);
+  }
+}

@@ -1,0 +1,282 @@
+.act {
+  position: relative;
+  z-index: 0;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  /*
+   * Sticky rather than a ScrollTrigger pin. Pin-spacing rewrites layout on
+   * every refresh, which fights Lenis and makes the hand-off to the next
+   * section jitter; sticky is resolved by the compositor and never does.
+   */
+  contain: layout paint;
+}
+
+/* ── depth stack ───────────────────────────────────────────────────────── */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+
+/* Outer layer owns the entrance mask. Inner plate owns the parallax
+   transform. Splitting them means the two timelines can never collide. */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.plate {
+  position: absolute;
+  inset: -8%;
+  will-change: transform;
+}
+
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.city {
+  opacity: 0.6;
+}
+
+.building {
+  /* The building plate is the subject; everything else is atmosphere. */
+  opacity: 0.95;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.grid,
+.fore {
+  z-index: 2;
+  color: var(--gold);
+}
+
+.grid svg,
+.fore svg {
+  width: 100%;
+  height: 100%;
+}
+
+.eyebrowInner {
+  display: block;
+}
+
+.horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 169, 106, 0.34), transparent);
+  z-index: 2;
+}
+
+/* A gradient floor so the copy always has contrast, whatever the plate does. */
+.floor {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(4, 6, 10, 0.94) 0%, rgba(4, 6, 10, 0.72) 38%, transparent 68%),
+    linear-gradient(0deg, rgba(4, 6, 10, 0.9) 0%, transparent 42%);
+}
+
+/* ── copy ──────────────────────────────────────────────────────────────── */
+
+.copy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  height: 100%;
+  padding: var(--nav-h) var(--gutter) 12vh;
+  max-width: 1680px;
+  margin: 0 auto;
+  transform-origin: left center;
+}
+
+.rule {
+  display: block;
+  width: 56px;
+  height: 1px;
+  background: var(--gold);
+  transform-origin: left center;
+  transform: scaleX(0);
+  margin-bottom: 26px;
+}
+
+.eyebrowLine {
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.headline {
+  margin: 0 0 clamp(20px, 3vh, 34px);
+  font-family: var(--font-display), sans-serif;
+  font-weight: 300;
+  font-size: clamp(44px, 8.4vw, 132px);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.line {
+  display: block;
+  overflow: hidden;
+  /* The mask needs a little headroom or descenders clip on the way in. */
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.lineInner {
+  display: block;
+  /* Character depth is real perspective, not a scale fake. */
+  transform-style: preserve-3d;
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.paragraph {
+  max-width: 44ch;
+  margin-bottom: clamp(26px, 4vh, 44px);
+  color: var(--paper-dim);
+  font-size: clamp(14px, 1.05vw, 17px);
+  line-height: 1.72;
+  clip-path: inset(0 100% 0 0);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── scroll cue ────────────────────────────────────────────────────────── */
+
+.cue {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 5vh;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+@media (min-width: 1024px) {
+  .cue {
+    display: flex;
+  }
+}
+
+.cueTrack {
+  position: relative;
+  width: 1px;
+  height: 64px;
+  background: var(--hairline-cool);
+  overflow: hidden;
+}
+
+.cueHead {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22px;
+  background: var(--gold);
+  animation: cue 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(320%);
+  }
+}
+
+/* ── pre-intro state ───────────────────────────────────────────────────── */
+
+/*
+ * Applied only while the intro is actually going to run. If JavaScript never
+ * arrives, `intro-pending` is never set and the hero renders complete.
+ *
+ * Note what is *not* used here: opacity. Every pre-state is a mask or a
+ * transform, so the reveal can be a wipe rather than a fade, and so the
+ * scrubbed parallax (which owns `transform` on the inner plate) never shares a
+ * property with the entrance (which owns `clip-path` on the outer layer).
+ */
+:global(html.intro-pending) .layer {
+  clip-path: inset(50% 0 50% 0);
+}
+
+:global(html.intro-pending) .ctas > * {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(12px);
+}
+
+:global(html.intro-pending) .cue {
+  opacity: 0;
+}
+
+/* ── reduced motion ────────────────────────────────────────────────────── */
+
+/*
+ * The still composition, expressed in CSS rather than resolved by a timeline.
+ * Nothing has to run for this hero to be complete and readable — no hook, no
+ * hand-off, no JavaScript at all.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .layer {
+    clip-path: none;
+  }
+
+  .rule {
+    transform: scaleX(1);
+  }
+
+  .paragraph {
+    clip-path: none;
+  }
+
+  .ctas > * {
+    clip-path: none;
+    transform: none;
+  }
+
+  .lineInner {
+    filter: none;
+  }
+
+  .cue {
+    display: none;
+  }
+}

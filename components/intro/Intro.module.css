@@ -1,0 +1,125 @@
+/*
+ * The overlay exists only while the intro is going to run, and it stops
+ * existing the moment the director drops `intro-pending`. Declarative on
+ * purpose: hiding it with a gsap.set inside useGSAP means the hook's own
+ * revert can undo it on a dependency change, which leaves a black screen.
+ */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  pointer-events: none;
+  display: none;
+}
+
+:global(html.intro-pending) .root {
+  display: block;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+
+/* A single faint pool of light behind the mark, so the black is not flat. */
+.veilLight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(46% 40% at 50% 50%, rgba(201, 169, 106, 0.07), transparent 70%);
+  opacity: 0;
+}
+
+/*
+ * Centred by flexbox, never by transform. Flip.fit writes the element's
+ * transform outright, so any CSS translate here would be parsed into its
+ * starting matrix and then thrown away — the lockup would jump before it flew.
+ * The scale is applied by the director with gsap.set for the same reason.
+ */
+.logoStage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoWrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Same DOM shape and gap as the nav lockup. Keeping the two structurally
+     identical is what makes the landing invisible rather than a morph. */
+  transform-origin: center center;
+}
+
+.markBox {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.mark {
+  width: 100%;
+  height: 100%;
+}
+
+/* Champagne sweep, clipped to the cube silhouette so the light appears to
+   travel across the mark itself rather than across a rectangle behind it. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(50% 7.7%, 86.6% 28.8%, 86.6% 71.2%, 50% 92.3%, 13.4% 71.2%, 13.4% 28.8%);
+  opacity: 0;
+}
+
+.sweepBar {
+  position: absolute;
+  top: -60%;
+  left: -50%;
+  width: 60%;
+  height: 220%;
+  transform: rotate(18deg) translateX(-260%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(239, 220, 180, 0.1) 30%,
+    rgba(255, 246, 226, 0.92) 50%,
+    rgba(239, 220, 180, 0.1) 70%,
+    transparent 100%
+  );
+  mix-blend-mode: plus-lighter;
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wordLine,
+.subLine {
+  overflow: hidden;
+}
+
+.word {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.sub {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  line-height: 1.2;
+  white-space: nowrap;
+}

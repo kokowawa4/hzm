@@ -1,0 +1,356 @@
+.act {
+  position: relative;
+  z-index: 3;
+  background: var(--ink);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
+.grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: 46vh 1fr;
+  height: 100%;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+/* ── visual column ─────────────────────────────────────────────────────── */
+
+.visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink-2);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  will-change: clip-path;
+}
+
+.panelInner {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Restrained depth on hover — the image pushes back rather than jumping. */
+.visual:hover .panelInner {
+  transform: scale(1.03);
+}
+
+.visualVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 55%, rgba(4, 6, 10, 0.85) 100%),
+    linear-gradient(0deg, rgba(4, 6, 10, 0.6), transparent 45%);
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .visualVeil {
+    background: linear-gradient(0deg, rgba(4, 6, 10, 0.92), transparent 55%);
+  }
+}
+
+/*
+ * Architectural corner brackets over the frame, not in the image.
+ * Four fixed-size boxes rather than one stretched SVG — a viewBox scaled
+ * non-uniformly to the column turns equal-length corner arms into a rectangle.
+ */
+.brackets {
+  position: absolute;
+  inset: clamp(14px, 2vw, 30px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.bracket {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--gold);
+  opacity: 0.45;
+}
+
+.bracket:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.bracket:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.bracket:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.bracket:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.visualIndex {
+  position: absolute;
+  left: clamp(18px, 2.4vw, 40px);
+  bottom: clamp(14px, 2vw, 30px);
+  z-index: 4;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(58px, 8vw, 132px);
+  font-weight: 300;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 169, 106, 0.45);
+  pointer-events: none;
+}
+
+.visualIndexMask {
+  display: block;
+  overflow: hidden;
+}
+
+/* ── content column ────────────────────────────────────────────────────── */
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 4vh, 64px) var(--gutter) clamp(28px, 5vh, 72px);
+}
+
+@media (min-width: 900px) {
+  .content {
+    padding-top: calc(var(--nav-h) + 5vh);
+    justify-content: center;
+  }
+}
+
+.header {
+  margin-bottom: auto;
+}
+
+@media (max-width: 899px) {
+  .header {
+    display: none;
+  }
+}
+
+.sectionTitle {
+  margin-top: 14px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 300;
+  font-size: clamp(24px, 2.4vw, 40px);
+  letter-spacing: -0.028em;
+  line-height: 1.05;
+}
+
+.sectionIntro {
+  margin-top: 14px;
+  max-width: 42ch;
+  color: var(--paper-dim);
+  font-size: 14px;
+}
+
+.slots {
+  position: relative;
+  min-height: clamp(200px, 30vh, 320px);
+  margin: clamp(20px, 4vh, 52px) 0;
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+}
+
+.slot + .slot {
+  opacity: 0;
+}
+
+.slotTitleMask {
+  overflow: hidden;
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+
+.slotTitle {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 300;
+  font-size: clamp(30px, 3.6vw, 62px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.slotSummary {
+  margin-top: 18px;
+  max-width: 40ch;
+  color: var(--paper-dim);
+  font-size: clamp(13px, 0.95vw, 16px);
+  clip-path: inset(0 100% 0 0);
+}
+
+.capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 22px;
+}
+
+.capability {
+  overflow: hidden;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+.slotLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper);
+  will-change: transform;
+}
+
+.slotLinkRule {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 1px;
+  width: 100%;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slotLink:hover .slotLinkRule,
+.slotLink:focus-visible .slotLinkRule {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.slotLinkIcon {
+  width: 22px;
+  height: 8px;
+  overflow: visible;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slotLink:hover .slotLinkIcon,
+.slotLink:focus-visible .slotLinkIcon {
+  transform: translateX(5px);
+}
+
+/* ── progress ──────────────────────────────────────────────────────────── */
+
+.progress {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.progressItem {
+  position: relative;
+  flex: 0 0 42px;
+  height: 2px;
+  background: var(--hairline-cool);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ── reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    grid-template-rows: none;
+    grid-template-columns: 1fr;
+  }
+
+  .visual {
+    height: 52vh;
+  }
+
+  .slots {
+    position: relative;
+    min-height: 0;
+  }
+
+  .slot {
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    padding-block: 5vh;
+    border-top: 1px solid var(--hairline-cool);
+  }
+
+  .slotSummary {
+    clip-path: none !important;
+  }
+
+  .panel + .panel {
+    display: none;
+  }
+
+  .progress {
+    display: none;
+  }
+}
