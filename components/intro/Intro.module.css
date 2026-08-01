@@ -53,9 +53,11 @@
   transform-origin: center center;
 }
 
+/* Matches the mark's 116:132 viewBox so the SVG never letterboxes — the sweep
+   clip below is in percentages and would drift off the hexagon if it did. */
 .markBox {
   position: relative;
-  width: 34px;
+  width: 30px;
   height: 34px;
   flex: 0 0 auto;
 }
@@ -71,7 +73,14 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  clip-path: polygon(50% 7.7%, 86.6% 28.8%, 86.6% 71.2%, 50% 92.3%, 13.4% 71.2%, 13.4% 28.8%);
+  clip-path: polygon(
+    50% 4.5%,
+    94.8% 27.3%,
+    94.8% 72.7%,
+    50% 95.5%,
+    5.2% 72.7%,
+    5.2% 27.3%
+  );
   opacity: 0;
 }
 

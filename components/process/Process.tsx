@@ -257,8 +257,8 @@ export default function Process({ process }: { process: ProcessContent }) {
             <svg className={s.trackSvg} viewBox="0 0 1200 132" preserveAspectRatio="xMidYMid meet">
               <g data-process-mark style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
                 <circle cx={TRACK.markX} cy={TRACK.y} r="26" className={s.node} />
-                {/* 104-unit geometry scaled to 30px and centred on the node. */}
-                <g transform={`translate(${TRACK.markX - 15} ${TRACK.y - 15}) scale(0.288)`}>
+                {/* 104×120 geometry scaled to 30×34.5 and centred on the node. */}
+                <g transform={`translate(${TRACK.markX - 15} ${TRACK.y - 17.3}) scale(0.288)`}>
                   <MarkGeometry />
                 </g>
               </g>
