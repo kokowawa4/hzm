@@ -155,10 +155,17 @@ paths and the same `data-mark-*` attributes.
 palette, not photography. Replace the files using the same filenames and
 nothing in the code changes.
 
-> Cinematic renders were generated for this delivery via the Higgsfield MCP
-> tools, but this environment's egress policy blocks the CDN that serves them,
-> so they could not be committed. They are in the Higgsfield account and can be
-> dropped straight into `public/media/`.
+> Cinematic renders **were** generated for this delivery via the Higgsfield MCP
+> tools, but the build environment's egress policy blocks the CDN that serves
+> them, so they could not be committed from there. Any ordinary machine can
+> fetch them:
+>
+> ```bash
+> node scripts/fetch-renders.mjs
+> ```
+>
+> That downloads all seven, converts them to optimised JPEG and drops them into
+> `public/media/` under the right filenames. Restart the dev server afterwards.
 
 ---
 
@@ -186,7 +193,8 @@ scripts/                plate generation, screenshot walker
 ## Scripts
 
 ```bash
-node scripts/generate-plates.mjs         # re-render the image plates
+node scripts/fetch-renders.mjs           # pull the cinematic renders into public/media
+node scripts/generate-plates.mjs         # re-render the authored placeholder plates
 node scripts/shots.mjs ./out             # walk the page, screenshot each beat
 node scripts/shots.mjs ./out --reduced   # same, with prefers-reduced-motion
 ```
