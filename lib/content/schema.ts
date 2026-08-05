@@ -101,6 +101,27 @@ export const projectSchema = z.object({
 export const brandSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /**
+   * Path to a logo under `public/` — e.g. `/brands/crestron.svg`. Optional
+   * because the official vectors are not in the repo yet; until one is supplied
+   * the brand renders as a wordmark. Adding the file and this field is the whole
+   * change, and it is a path rather than a media key because these are inline
+   * SVGs, not photography the image pipeline needs to size and blur.
+   */
+  logo: z.string().optional(),
+  /**
+   * One or two characters shown inside the node while `logo` is missing, so the
+   * seven partners are still told apart. Ignored the moment a logo is supplied.
+   */
+  mark: z.string().max(2).optional(),
+});
+
+export const brandsSchema = z.object({
+  eyebrow: z.string(),
+  title: z.string(),
+  intro: z.string(),
+  /** Order is the composition: they are dealt onto the rings in sequence. */
+  items: z.array(brandSchema).min(1),
 });
 
 export const siteContentSchema = z.object({
@@ -112,7 +133,7 @@ export const siteContentSchema = z.object({
   process: processSchema,
   services: servicesSchema,
   projects: z.array(projectSchema),
-  brands: z.array(brandSchema),
+  brands: brandsSchema,
 });
 
 export type Link = z.infer<typeof linkSchema>;
@@ -125,4 +146,5 @@ export type Service = z.infer<typeof serviceSchema>;
 export type Services = z.infer<typeof servicesSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Brand = z.infer<typeof brandSchema>;
+export type Brands = z.infer<typeof brandsSchema>;
 export type SiteContent = z.infer<typeof siteContentSchema>;

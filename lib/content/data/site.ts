@@ -116,7 +116,10 @@ export const siteContent: SiteContent = {
         title: 'Control Systems',
         summary:
           'Centralized control for lighting, climate, security, and AV — one interface, every subsystem.',
-        capabilities: ['Crestron & Control4', 'Touch Interfaces', 'Integration', 'Remote Access'],
+        /* No manufacturer names in a service list. MPE specifies across a dozen
+           platforms, and naming two of them here reads as "we only do those" —
+           the partner section is where brands belong. */
+        capabilities: ['Luxury Automation', 'Touch Interfaces', 'Integration', 'Remote Access'],
         image: 'service-control',
         href: '/services/control-systems',
       },
@@ -163,13 +166,32 @@ export const siteContent: SiteContent = {
     },
   ],
 
-  brands: [
-    { id: 'crestron', name: 'Crestron' },
-    { id: 'control4', name: 'Control4' },
-    { id: 'lutron', name: 'Lutron' },
-    { id: 'savant', name: 'Savant' },
-    { id: 'biamp', name: 'Biamp' },
-    { id: 'qsc', name: 'QSC' },
-    { id: 'hikvision', name: 'Hikvision' },
-  ],
+  brands: {
+    eyebrow: 'Partners',
+    title: 'The platforms we build on.',
+    intro:
+      'The manufacturers we specify, supply and commission — each one a system our engineers are trained on and support long after handover.',
+    /*
+     * Order is the composition — entries are dealt onto the rings in sequence.
+     *
+     * `logo` points at the output of scripts/import-brands.mjs. The paths are
+     * wired ahead of the files on purpose: a logo that has not been imported yet
+     * falls back to its `mark`, so supplying one is dropping a file into
+     * incoming/brands/ and running the script — no code change. `mark` is the
+     * two-letter stand-in that carries the node until then.
+     */
+    items: [
+      { id: 'crestron', name: 'Crestron', mark: 'CR', logo: '/brands/crestron.png' },
+      { id: 'control4', name: 'Control4', mark: 'C4', logo: '/brands/control4.png' },
+      { id: 'knx', name: 'KNX', mark: 'KX', logo: '/brands/knx.png' },
+      { id: 'abb', name: 'ABB', mark: 'AB', logo: '/brands/abb.png' },
+      { id: 'mdt', name: 'MDT', mark: 'MD', logo: '/brands/mdt.png' },
+      { id: 'biamp', name: 'Biamp', mark: 'BP', logo: '/brands/biamp.png' },
+      { id: 'jbl', name: 'JBL', mark: 'JB', logo: '/brands/jbl.png' },
+      { id: 'samsung', name: 'Samsung', mark: 'SM', logo: '/brands/samsung.png' },
+      { id: 'lg', name: 'LG', mark: 'LG', logo: '/brands/lg.png' },
+      { id: 'logitech', name: 'Logitech', mark: 'LT', logo: '/brands/logitech.png' },
+      { id: 'yealink', name: 'Yealink', mark: 'YL', logo: '/brands/yealink.png' },
+    ],
+  },
 };

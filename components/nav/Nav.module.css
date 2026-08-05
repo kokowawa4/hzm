@@ -49,27 +49,27 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
   flex: 0 0 auto;
   transform-origin: left center;
 }
 
 .mark {
-  width: 30px;
-  height: 34px;
+  width: 39px;
+  height: 44px;
   flex: 0 0 auto;
 }
 
 .wordmark {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 7px;
   overflow: hidden;
 }
 
 .word {
   font-family: var(--font-display), sans-serif;
-  font-size: 21px;
+  font-size: 27px;
   font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1;
@@ -77,8 +77,8 @@
 }
 
 .sub {
-  font-size: 7px;
-  letter-spacing: 0.22em;
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--paper-faint);
   line-height: 1;

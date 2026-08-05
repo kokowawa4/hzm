@@ -14,7 +14,7 @@
  * sections meeting.
  */
 
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 
@@ -27,8 +27,53 @@ import { media } from '@/lib/media/registry';
 import type { Process as ProcessContent } from '@/lib/content/schema';
 import s from './Process.module.css';
 
-/** Where each stage sits on the scrubbed timeline (0 → 1 across the section). */
-const SEQUENCE = { start: 0.06, span: 0.17, closing: 0.78 };
+/**
+ * Where each stage sits on the scrubbed timeline (0 → 1 across the section).
+ *
+ * `span` is deliberately much longer than the reveal it contains. A stage
+ * finishes assembling about a third of the way through its own span and then
+ * simply holds — that hold is the reading time, and it is the only thing that
+ * stops a fast scroll wiping a panel before its last word has landed.
+ */
+const SEQUENCE = { start: 0.05, span: 0.195, closing: 0.8 };
+
+/** Beats within a stage's span, measured from the stage's own start. */
+const STAGE = {
+  title: 0,
+  caption: 0.02,
+  keywords: 0.035,
+  keywordDuration: 0.045,
+  /** How long before the span ends the stage begins clearing. */
+  exitLead: 0.04,
+};
+
+/**
+ * The closing statement, as offsets from `SEQUENCE.closing`.
+ *
+ * `tail` is the length of the whole closing sequence and it is the constraint
+ * everything else answers to: `closing + tail` must stay under 1, because a
+ * scrubbed timeline has nowhere past its own end to play. Moving `closing` to
+ * 0.93 once left this running to 1.14, so at full scroll the lead and trail were
+ * still four fifths of the way through their masks and rendered clipped in half.
+ * A viewport tall enough to hide the offset made it look fine, which is why it
+ * came and went with browser zoom.
+ *
+ * It has to land well short of 1, not merely inside it. Ending at 0.99 was
+ * technically complete and still wrong to read: the statement only stood still
+ * for the last two percent of the act, so anyone who stopped scrolling a moment
+ * early saw it mid-flight. Finishing at 0.925 leaves the last seven and a half
+ * percent — several hundred pixels of scroll — with the sentence simply sitting
+ * there, which is the only part of this a reader actually wants.
+ */
+const CLOSE = {
+  retract: { at: 0, duration: 0.07 },
+  markPulse: { at: 0.03, duration: 0.04 },
+  markSettle: { at: 0.07, duration: 0.04 },
+  fade: { at: 0.02, duration: 0.03 },
+  lines: { at: 0.03, duration: 0.04, stagger: 0.012 },
+  chars: { at: 0.04, duration: 0.055, stagger: 0.015 },
+  tail: 0.13,
+};
 
 /** Ambient light per stage. Cool at the drawing board, warm on site. */
 const STAGE_LIGHT = [
@@ -45,6 +90,17 @@ export default function Process({ process }: { process: ProcessContent }) {
   const { desktop, reducedMotion, ready } = useMotionProfile();
 
   const stages = process.stages;
+
+  /*
+   * The big letters come from the content, not from the component.
+   *
+   * They used to be the literals A / to / Z with `closing.emphasis` wired up as
+   * an aria-label, so the field described the artwork instead of producing it —
+   * editing it changed what screen readers heard and nothing that was drawn.
+   * Outer tokens are set in the display serif, anything between them is the
+   * small connector, which is the same shape for "A to Z" or "start to finish".
+   */
+  const emphasisParts = process.closing.emphasis.split(/\s+/).filter(Boolean);
   const nodeX = stages.map(
     (_, i) => TRACK.x0 + 40 + ((TRACK.x1 - TRACK.x0 - 40) / (stages.length - 1)) * i,
   );
@@ -95,7 +151,7 @@ export default function Process({ process }: { process: ProcessContent }) {
         /* Each stage takes the frame, then hands it on. */
         stages.forEach((stage, i) => {
           const at = SEQUENCE.start + i * SEQUENCE.span;
-          const out = at + SEQUENCE.span - 0.03;
+          const out = at + SEQUENCE.span - STAGE.exitLead;
           const last = i === stages.length - 1;
 
           const panel = q(`[data-panel="${stage.id}"]`);
@@ -110,13 +166,18 @@ export default function Process({ process }: { process: ProcessContent }) {
               caption,
               { clipPath: 'inset(0 100% 0 0)' },
               { clipPath: 'inset(0 0% 0 0)', duration: 0.05, ease: EASE.mask },
-              at + 0.02,
+              at + STAGE.caption,
             )
             .fromTo(
               keywords,
               { yPercent: 130 },
-              { yPercent: 0, duration: 0.05, ease: EASE.reveal, stagger: STAGGER.stageWords },
-              at + 0.03,
+              {
+                yPercent: 0,
+                duration: STAGE.keywordDuration,
+                ease: EASE.reveal,
+                stagger: STAGGER.scrubWords,
+              },
+              at + STAGE.keywords,
             );
 
           if (isDesktop && schematic.length) {
@@ -185,25 +246,56 @@ export default function Process({ process }: { process: ProcessContent }) {
           .to(q('[data-node-label]'), { opacity: 0, duration: 0.05, stagger: 0.01 }, c);
 
         if (isDesktop) {
-          tl.to(q('[data-process-line]'), { drawSVG: '0% 0%', duration: 0.1, ease: EASE.mask }, c);
+          tl.to(
+            q('[data-process-line]'),
+            { drawSVG: '0% 0%', duration: CLOSE.retract.duration, ease: EASE.mask },
+            c + CLOSE.retract.at,
+          );
         } else {
-          tl.to(q('[data-process-rail-fill]'), { scaleY: 0, duration: 0.1, ease: EASE.mask }, c);
+          tl.to(
+            q('[data-process-rail-fill]'),
+            { scaleY: 0, duration: CLOSE.retract.duration, ease: EASE.mask },
+            c + CLOSE.retract.at,
+          );
         }
 
-        tl.to(q('[data-process-mark]'), { scale: 1.14, duration: 0.06, ease: EASE.reveal }, c + 0.06)
-          .to(q('[data-process-mark]'), { scale: 1, duration: 0.06 }, c + 0.12)
-          .to(q('[data-closing]'), { opacity: 1, duration: 0.04 }, c + 0.04)
+        tl.to(
+          q('[data-process-mark]'),
+          { scale: 1.14, duration: CLOSE.markPulse.duration, ease: EASE.reveal },
+          c + CLOSE.markPulse.at,
+        )
+          .to(
+            q('[data-process-mark]'),
+            { scale: 1, duration: CLOSE.markSettle.duration },
+            c + CLOSE.markSettle.at,
+          )
+          .to(
+            q('[data-closing]'),
+            { opacity: 1, duration: CLOSE.fade.duration },
+            c + CLOSE.fade.at,
+          )
           .fromTo(
             q('[data-closing-line]'),
             { yPercent: 118 },
-            { yPercent: 0, duration: 0.06, ease: EASE.reveal, stagger: 0.02 },
-            c + 0.05,
+            {
+              yPercent: 0,
+              duration: CLOSE.lines.duration,
+              ease: EASE.reveal,
+              stagger: CLOSE.lines.stagger,
+            },
+            c + CLOSE.lines.at,
           )
           .fromTo(
             q('[data-closing-char]'),
             { yPercent: 116, scale: 0.86 },
-            { yPercent: 0, scale: 1, duration: 0.09, ease: EASE.reveal, stagger: 0.03 },
-            c + 0.06,
+            {
+              yPercent: 0,
+              scale: 1,
+              duration: CLOSE.chars.duration,
+              ease: EASE.reveal,
+              stagger: CLOSE.chars.stagger,
+            },
+            c + CLOSE.chars.at,
           );
 
         return () => {
@@ -358,26 +450,32 @@ export default function Process({ process }: { process: ProcessContent }) {
               </div>
             ))}
 
-            {/* ── closing ── */}
+            {/* ── closing ──
+                The three parts are one sentence, so they are separated by real
+                whitespace rather than by layout alone. Without it the section
+                copies and reads out as "We Do It FromAtoZDesign · Supply …";
+                a flex container drops whitespace-only nodes, so nothing moves. */}
             <div className={s.closing} data-closing>
               <span className={s.closingLead}>
                 <span style={{ display: 'block' }} data-closing-line>
                   {process.closing.lead}
                 </span>
-              </span>
-
-              <span className={s.closingEmphasis} aria-label={process.closing.emphasis}>
-                <span className={s.closingChar} data-closing-char aria-hidden="true">
-                  A
-                </span>
-                <span className={s.closingTo} data-closing-char aria-hidden="true">
-                  to
-                </span>
-                <span className={s.closingChar} data-closing-char aria-hidden="true">
-                  Z
-                </span>
-              </span>
-
+              </span>{' '}
+              <span className={s.closingEmphasis}>
+                {emphasisParts.map((part, i) => (
+                  <Fragment key={`${part}-${i}`}>
+                    {i > 0 ? ' ' : null}
+                    <span
+                      className={
+                        i === 0 || i === emphasisParts.length - 1 ? s.closingChar : s.closingTo
+                      }
+                      data-closing-char
+                    >
+                      {part}
+                    </span>
+                  </Fragment>
+                ))}
+              </span>{' '}
               <span className={s.closingTrail}>
                 <span style={{ display: 'block' }} data-closing-line>
                   {process.closing.trail}

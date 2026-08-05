@@ -142,7 +142,7 @@ export default function Services({ services }: { services: ServicesContent }) {
             .fromTo(
               q(`[data-slot="${item.id}"] [data-capability]`),
               { yPercent: 130 },
-              { yPercent: 0, duration: 0.05, stagger: STAGGER.stageWords, ease: EASE.reveal },
+              { yPercent: 0, duration: 0.05, stagger: STAGGER.scrubWords, ease: EASE.reveal },
               at + 0.06,
             );
 

@@ -1,0 +1,540 @@
+.act {
+  position: relative;
+  z-index: 3;
+  background: var(--ink);
+  padding-top: clamp(44px, 5.5vh, 84px);
+  /*
+   * Every other act hands off into the one below it, so its content can end
+   * exactly where the content ends — the next scene carries the eye onward.
+   * This is the last thing on the page. With no padding here the section used
+   * to stop at the exact pixel the horizon cuts the dome, so the page felt like
+   * it had been truncated mid-sentence rather than closed. This is the close:
+   * dark space the horizon recedes into, not a new element.
+   */
+  padding-bottom: clamp(48px, 7vh, 112px);
+  overflow: hidden;
+
+  /*
+   * The whole composition is sized from one number. `vh` is in the min() because
+   * a viewport that is wide and short is the case that breaks a dome — it is
+   * height that decides whether this reads as one picture.
+   *
+   * The ceiling is set by the outermost ring rather than by the frame: its apex
+   * plus a node's radius has to stay inside the sky, or a logo would be sliced
+   * off at the top edge. Setting at the horizon is the composition; vanishing at
+   * the top is a bug, and they look nothing alike.
+   */
+  --sky: clamp(360px, min(58vw, 64vh), 800px);
+
+  /* Diameter of a partner node. 60px was too small to carry a mark at all; this
+     is back up without returning to the 82px that crowded the rings. */
+  --chip: clamp(56px, 5.2vw, 78px);
+}
+
+/*
+ * Wide and short on purpose. The heading used to be set to 58ch, which broke
+ * the title over two lines and the standfirst over three, and those five lines
+ * plus the dome did not fit a laptop viewport — the sphere and its partners
+ * were never in frame at the same time as the words explaining them. Letting
+ * the text run wide costs nothing here and buys back the height the scene needs.
+ */
+.header {
+  position: relative;
+  z-index: 2;
+  max-width: 96ch;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+.title {
+  margin-top: 13px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 300;
+  font-size: clamp(24px, 2.6vw, 42px);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+}
+
+.intro {
+  margin-top: 12px;
+  color: var(--paper-dim);
+  font-size: clamp(12.5px, 0.9vw, 15px);
+}
+
+/* ── the sky ───────────────────────────────────────────────────────────────
+   Rings are anchored to the bottom edge and pushed half their height below it,
+   so the section is a horizon with a dome rising through it. `overflow: hidden`
+   here is that horizon — it is what the nodes set behind and rise out of.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.sky {
+  position: relative;
+  height: var(--sky);
+  margin-top: clamp(12px, 2.2vh, 30px);
+  overflow: hidden;
+}
+
+/* Cool ambient light behind the dome, so the rings read as lit from within
+   rather than drawn on the background. */
+.skyLight {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(150%, 1200px);
+  aspect-ratio: 2 / 1;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 100% at 50% 100%,
+    rgb(116 158 214 / 0.13) 0%,
+    rgb(116 158 214 / 0.04) 40%,
+    transparent 72%
+  );
+}
+
+.horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--hairline-cool) 16%,
+    var(--hairline-cool) 84%,
+    transparent 100%
+  );
+}
+
+/* ── dome ──────────────────────────────────────────────────────────────── */
+
+.dome {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  /* Pulled well inside the innermost ring. At 0.90 it was within 13px of that
+     ring, so the first orbit read as the sphere's own outline and its discs
+     looked stuck to the surface rather than circling it. */
+  width: calc(var(--sky) * 0.70);
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The armature. Shown only where the particles cannot be — with WebGL running
+   it would be a second, competing globe drawn over the first. */
+.domeWire {
+  position: absolute;
+  inset: 0;
+  opacity: 0.26;
+}
+
+/*
+ * Only the meridians turn — rotating the latitudes as well would read as a flat
+ * disc spinning in the plane of the screen rather than a body rolling.
+ *
+ * Each meridian is a great circle turned about the vertical axis. With no
+ * perspective, `rotateY(θ)` scales it to `r·cos θ` horizontally, which is
+ * exactly what that circle projects to when seen from the side — so the correct
+ * wireframe falls out of the transform rather than being keyframed by hand.
+ */
+.domeMeridians circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: meridianTurn var(--dome-period) linear infinite;
+}
+
+/* A third of a turn apart, so they never pass edge-on together. */
+.domeMeridians circle:nth-of-type(2) {
+  animation-delay: calc(var(--dome-period) * -0.34);
+}
+
+@keyframes meridianTurn {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/*
+ * The word, inside the dome rather than over it.
+ *
+ * It is a DOM layer placed *under* the canvas, and the canvas draws its points
+ * additively onto whatever is behind — so every particle that passes in front
+ * lightens the letters instead of hiding them, which is what puts the word
+ * inside the volume. Painting it on top would sit it flatly on the glass.
+ *
+ * The offset is measured against the whole square, but only its top half is
+ * ever in frame — the sphere's centre sits exactly on the horizon. So 50% is
+ * the cut line, not the middle of anything visible, and 23% is where the word
+ * lands in the wide part of the cap.
+ */
+.domeWord {
+  position: absolute;
+  top: 21%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  /* The mask the word rises out of. */
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.domeWordInner {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 400;
+  font-size: calc(var(--sky) * 0.135);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  /* Indent balances the trailing letter-space so the word optically centres. */
+  text-indent: 0.16em;
+  /*
+   * Barely above the ground, not lit. A pale word competes with the particles
+   * for the brightest thing in the frame and flattens the dome into a badge;
+   * a dark one reads as mass the particles are travelling over, which is the
+   * only way it sits *in* the sphere rather than on it.
+   *
+   * The gradient still runs top-light to bottom-dark so it takes the dome's
+   * falloff, and the hairline stroke is the same cool rim the particles carry —
+   * without it the letterform loses its edge against the unlit interior.
+   */
+  background: linear-gradient(180deg, #1f2f4d 0%, #16223a 58%, #0c1422 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.6px rgb(126 164 212 / 0.3);
+}
+
+.domeCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── rings ─────────────────────────────────────────────────────────────── */
+
+/*
+ * Centring is done with negative margins, not with the standalone `translate`
+ * property and not with `transform`.
+ *
+ * `transform` is out because the orbit animation and the GSAP entrance both
+ * already own it. `translate` looks like the way round that — it composes with
+ * `transform` instead of competing — but GSAP normalises it: on init it sets
+ * `translate: none` and folds the offset into the matrix it writes. It managed
+ * that correctly for the ring and silently dropped it for the node, which put
+ * every disc half its own width inside its ring. Margins are laid out before any
+ * of this and no animation touches them, so they cannot be lost.
+ */
+.ring {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: calc(var(--ring) / -2);
+  margin-bottom: calc(var(--ring) / -2);
+  /* Above the dome: a node half-swallowed by the particles is a partner nobody
+     can identify, and the particles are the cheaper thing to lose. */
+  z-index: 2;
+  width: var(--ring);
+  height: var(--ring);
+  border: 1px solid var(--hairline-cool);
+  border-radius: 50%;
+  /*
+   * A ring is a circle wide enough to cover every ring inside it, and the outer
+   * ones come later in the DOM at the same z-index — so without this the outer
+   * ring's own box sits over the inner rings' nodes and swallows their hover.
+   * The ring is decoration; only the disc is a target.
+   */
+  pointer-events: none;
+}
+
+/* A zero-width radius line from the ring centre to its top edge. Rotating it
+   carries whatever is pinned to its far end around the ring. */
+.node {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 50%;
+  transform-origin: bottom center;
+  animation: orbit var(--period) linear infinite;
+  animation-direction: var(--dir);
+}
+
+/*
+ * Scale-on-hover lives here, not on `.chip`. `.chip` already carries a running
+ * `transform: rotate()` from `counterOrbit` — a static `transform: scale()` on
+ * the same element and property would be fighting an active animation for the
+ * same declaration and losing, so hover would visibly do nothing. `.chipAnchor`
+ * has no animated transform of its own, and :hover matches it too whenever the
+ * pointer is over its child `.chip` — ancestors of the hovered element match
+ * :hover the same as the element itself.
+ */
+/* Explicit size and negative margins rather than `translate: -50% -50%` — see
+   the note on .ring. The size has to be stated because a shrink-to-fit box
+   gives the margins nothing to halve. */
+.chipAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--chip);
+  height: var(--chip);
+  margin-left: calc(var(--chip) / -2);
+  margin-top: calc(var(--chip) / -2);
+  transition: transform 0.4s ease;
+  /* Re-enabled against the ring's blanket `none` above. */
+  pointer-events: auto;
+}
+
+.chipAnchor:hover {
+  transform: scale(1.08);
+}
+
+/*
+ * Light, because the logos are. Manufacturer marks are drawn in navy and black
+ * for a white page — carry their real colour onto a near-black node and half the
+ * wall disappears. The node is the page.
+ *
+ * Paper rather than pure white: it is the ground the rest of the site is typeset
+ * on, and six white discs on this background read as holes punched in it.
+ */
+/*
+ * Pressed into the page rather than sitting on it. The light disc it replaced
+ * read as a sticker: six bright holes punched in a near-black composition,
+ * pulling more attention than the dome they orbit.
+ *
+ * Two inset shadows on opposite diagonals do all of it — dark lower-right for
+ * the depth, a cool lift upper-left for the edge catching the same light the
+ * rest of the page is lit by. The outer shadow is only contact, not elevation.
+ */
+.chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--chip);
+  height: var(--chip);
+  border-radius: 50%;
+  background: #0b1119;
+  box-shadow:
+    inset 5px 5px 10px rgb(0 0 0 / 0.85),
+    inset -5px -5px 10px rgb(90 120 160 / 0.16),
+    0 4px 14px rgb(0 0 0 / 0.5);
+  transition: box-shadow 0.4s ease;
+  animation: counterOrbit var(--period) linear infinite;
+  animation-direction: var(--dir);
+}
+
+/* Rises out of the press on hover: the inset depth eases off, a gold rim comes
+   up, and the contact shadow grows to match the lift. */
+.chipAnchor:hover .chip {
+  box-shadow:
+    inset 3px 3px 7px rgb(0 0 0 / 0.6),
+    inset -3px -3px 7px rgb(120 155 200 / 0.2),
+    0 6px 18px rgb(0 0 0 / 0.55),
+    0 0 0 1.5px rgb(201 169 106 / 0.55);
+}
+
+/*
+ * Sized for a square icon first, since that is what these assets are becoming,
+ * but still wider than tall so a wordmark that has not been replaced yet spans
+ * the disc instead of shrinking to fit its own height. `contain` takes whichever
+ * bound binds first, which is the whole point of the import script leaving every
+ * asset at its natural aspect rather than padding it to a fixed frame.
+ */
+.chipLogo {
+  width: calc(56% * var(--logo-scale, 1));
+  height: calc(50% * var(--logo-scale, 1));
+  object-fit: contain;
+}
+
+/* Still fetched — `display: none` does not stop a load — but never painted, so
+   a logo path with no file behind it costs a 404 and nothing visible. */
+.chipLogoPending {
+  display: none;
+}
+
+/* Stands in until a logo is supplied — see BrandGlyph. Gold, because the disc
+   it sits in is dark again. */
+.chipMark {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 500;
+  font-size: calc(var(--chip) * 0.3);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--gold);
+}
+
+/* The name is carried by the node but only shown on hover — the reference
+   composition is marks on arcs, and seven labels turn it into a table. It stays
+   in the DOM unconditionally so the section is still readable aloud. */
+.chipName {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--paper-dim);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.chip:hover .chipName {
+  opacity: 1;
+}
+
+/*
+ * The revolution and its cancellation. `--angle` is the node's starting place on
+ * the ring; the counter turn is the exact inverse, so the mark travels the arc
+ * while it stays upright.
+ *
+ * Anticlockwise rings get `animation-direction: reverse` rather than a second
+ * pair of keyframes — reversing both halves leaves the sum at zero, which is the
+ * only property that has to hold.
+ */
+@keyframes orbit {
+  from {
+    transform: rotate(var(--angle));
+  }
+  to {
+    transform: rotate(calc(var(--angle) + 360deg));
+  }
+}
+
+@keyframes counterOrbit {
+  from {
+    transform: rotate(calc(var(--angle) * -1));
+  }
+  to {
+    transform: rotate(calc((var(--angle) * -1) - 360deg));
+  }
+}
+
+/* ── the rail ──────────────────────────────────────────────────────────────
+   Below the width the arcs need, and wherever reduced motion is asked for, the
+   rings dissolve and the same partners lay out as a centred rail above the dome.
+   It is the composed alternative rather than the degraded one: on a phone the
+   orbit can only be shown by clipping nodes off both edges, and a hover label is
+   no label at all on a touch screen — so here the names are simply shown.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 719px), (prefers-reduced-motion: reduce) {
+  .sky {
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 12px;
+    /* Bottom padding reserves the dome's visible half. */
+    padding: clamp(16px, 3vh, 40px) var(--gutter) calc(var(--sky) * 0.44);
+  }
+
+  .skyLight {
+    display: none;
+  }
+
+  .ring {
+    display: contents;
+  }
+
+  .node,
+  .chipAnchor {
+    position: static;
+    width: auto;
+    height: auto;
+    /* The orbit centres each disc on its ring with margins of minus half a
+       disc. Laid out flat those same margins pull every pill 37px up and left,
+       onto the one before it — which is why the rail was a pile of overlapping
+       lozenges rather than a list. */
+    margin: 0;
+    translate: none;
+    animation: none;
+  }
+
+  /* The mirrored copies exist only to keep a revolving ring populated; laid out
+     flat they would simply print every partner twice. */
+  .mirror {
+    display: none;
+  }
+
+  .chip {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    height: auto;
+    padding: 10px 20px;
+    border-radius: 999px;
+    /* Explicitly none, not merely instant: the global reduced-motion reset
+       collapses durations, which would land the counter turn on its end frame
+       and leave every mark tilted. */
+    animation: none;
+  }
+
+  /* Fixed here, not a percentage: the pill is sized by its contents, so a
+     percentage would be measuring the box the logo is supposed to be defining. */
+  .chipLogo {
+    width: calc(92px * var(--logo-scale, 1));
+    height: calc(26px * var(--logo-scale, 1));
+  }
+
+  .chipMark {
+    font-size: 16px;
+  }
+
+  /* Inside the pill rather than floating below a circle, but the pill is dark
+     like the disc, so it keeps the paper colour. */
+  .chipName {
+    position: static;
+    translate: none;
+    opacity: 1;
+    font-size: 12px;
+    color: var(--paper);
+  }
+
+  /*
+   * A pill carrying the Crestron logo does not also need the word "CRESTRON"
+   * next to it. That pairing was what made these wide enough to collide.
+   *
+   * Hidden visually, not removed: the logo's `alt` is empty because this text is
+   * the accessible name, so it still has to reach a screen reader. Only pills
+   * that actually resolved a logo lose it — a brand still on its two-letter mark
+   * keeps the words, which is the whole point of the fallback.
+   */
+  .chip:has(.chipLogo) .chipName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Parked at an angle rather than stopped. At rotateY(0) a meridian sits
+     exactly on the silhouette and disappears, which leaves the dome as bare
+     latitudes — the still frame has to be a globe too. */
+  .domeMeridians circle {
+    animation: none;
+    transform: rotateY(74deg);
+  }
+
+  .domeMeridians circle:nth-of-type(2) {
+    transform: rotateY(38deg);
+  }
+}

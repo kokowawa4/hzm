@@ -304,6 +304,22 @@
   opacity: 0;
 }
 
+/*
+ * Nothing here may shrink.
+ *
+ * These are flex items in a fixed-height box, and the box is shorter than its
+ * contents on any viewport under about 800px. Default `flex-shrink: 1` then
+ * takes the shortfall out of all three — but the two small lines are the ones
+ * with `overflow: hidden`, so they get sliced to a few pixels while the huge
+ * "A to Z" keeps its space and looks perfectly fine. At 660px tall they were
+ * crushed to zero and the sentence was simply not there. It read as a browser
+ * zoom bug because zooming out lengthens the viewport in CSS pixels and lifts
+ * the box back over the threshold.
+ */
+.closing > * {
+  flex: none;
+}
+
 .closingLead {
   font-size: 11px;
   letter-spacing: 0.36em;
@@ -318,7 +334,12 @@
   gap: clamp(10px, 2vw, 26px);
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 300;
-  font-size: clamp(64px, 15vw, 208px);
+  /*
+   * Height is in the min() because height is what this runs out of. Sized on
+   * width alone, a wide short window asked for 208px of letter inside a box of
+   * 224px that also had to hold two lines of type and two gaps.
+   */
+  font-size: clamp(56px, min(15vw, 21vh), 208px);
   line-height: 1;
   color: var(--gold);
   letter-spacing: 0.02em;
